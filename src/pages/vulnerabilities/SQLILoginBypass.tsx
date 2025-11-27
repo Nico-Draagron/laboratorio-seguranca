@@ -122,6 +122,57 @@ const SQLILoginBypass = () => {
                   </Button>
                 </div>
 
+                {/* Visualização da Query SQL Gerada */}
+                {sqlQuery && (
+                  <Card className="bg-card mb-4">
+                    <CardHeader>
+                      <CardTitle className="text-sm flex items-center gap-2">
+                        <Database className="h-4 w-4" />
+                        Consulta SQL Gerada
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div>
+                        <p className="text-xs text-muted-foreground mb-2">Consulta realizada no banco de dados:</p>
+                        <div className="p-3 bg-black text-green-400 rounded font-mono text-xs break-all">
+                          {sqlQuery}
+                        </div>
+                      </div>
+                      {loginResult === "success" && (
+                        <Alert className={isProtected ? "border-green-500 bg-green-50 dark:bg-green-950" : "border-destructive bg-destructive/10"}>
+                          <CheckCircle className={`h-4 w-4 ${isProtected ? 'text-green-600' : 'text-destructive'}`} />
+                          <AlertDescription>
+                            <p className="text-sm font-semibold">✅ Login bem-sucedido!</p>
+                            {!isProtected && password.includes("'") && (
+                              <p className="text-xs mt-1">
+                                🚨 <strong>SQL Injection detectada!</strong> O payload malicioso modificou a lógica da consulta, permitindo ignorar a autenticação sem credenciais válidas.
+                              </p>
+                            )}
+                            {isProtected && (
+                              <p className="text-xs mt-1">
+                                ✅ Login realizado com credenciais válidas. Prepared statements protegeram contra injection.
+                              </p>
+                            )}
+                          </AlertDescription>
+                        </Alert>
+                      )}
+                      {loginResult === "failed" && (
+                        <Alert variant="destructive">
+                          <AlertCircle className="h-4 w-4" />
+                          <AlertDescription>
+                            <p className="text-sm font-semibold">❌ Login falhou</p>
+                            <p className="text-xs mt-1">
+                              {isProtected 
+                                ? "Credenciais inválidas. Prepared statements bloquearam tentativa de SQL Injection."
+                                : "Credenciais incorretas."
+                              }
+                            </p>
+                          </AlertDescription>
+                        </Alert>
+                      )}
+                    </CardContent>
+                  </Card>
+                )}
                 <div className="bg-muted p-4 rounded-md">
                   <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
                     <Code className="h-4 w-4" />
